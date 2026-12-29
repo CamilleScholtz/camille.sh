@@ -28,6 +28,7 @@ That's it. Hugo minifies the CSS and bundles the JS on its own (esbuild lives in
 | `assets/shells/` | the engravings, transparent AVIF of 1500 pixels at most |
 | `static/fonts/` | Sorts Mill Goudy and Courier Prime, cut down to Latin and self-hosted, so no visitor ever phones Google. The Goudy comes in one weight; this cut is heavier, by a line of 18 units drawn around each letter (34 for the italic) |
 | `static/card.jpg` | the picture in link previews: a screenshot of the hero at 1200×630 |
+| `static/favicon.*`, `static/touch-icon.png` | the triton from the hero, turned 45°: bare in the tab, on green for the home screen |
 
 The words on the page are real text. Once a plate is printed they turn transparent over the canvas, so they can still be selected, clicked, searched and read aloud. Without JavaScript the page is the same thing, printed clean. Without WebGL it loses the shells too.
 
@@ -55,6 +56,6 @@ Set `censored = 11` instead of a name and the plate comes out redacted, bars and
 
 ## The colours and the print
 
-The palette is the green desk chair in *Her* and what stands around it. It is set at the top of `assets/css/site.css` and nowhere else, apart from the `theme-color` in `baseof.html` and the favicon; the scripts read it from there. Text is only ever ink or paper.
+The palette is the green desk chair in *Her* and what stands around it. It is set at the top of `assets/css/site.css` and nowhere else, apart from the `theme-color` in `baseof.html` and the ground of `static/touch-icon.png`; the scripts read it from there. Text is only ever ink or paper.
 
 How bad the print is sits in one line, `PRINT` in `assets/js/press.js`. Small type gets less of everything, or it stops being type.
