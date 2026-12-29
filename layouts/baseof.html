@@ -3,25 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
-<meta name="description" content="{{ .Description | default site.Params.description }}">
+{{- $description := .Description | default site.Params.description }}
+{{- $title := cond .IsHome .Title (printf "%s · %s" .Title site.Title) }}
+<title>{{ $title }}</title>
+{{- if eq .Kind "404" }}
+<meta name="robots" content="noindex">
+{{- else }}
+<meta name="description" content="{{ $description }}">
 <link rel="canonical" href="{{ .Permalink }}">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
-<meta property="og:title" content="{{ .Title }}">
-<meta property="og:description" content="{{ .Description | default site.Params.description }}">
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta property="og:title" content="{{ $title }}">
+<meta property="og:description" content="{{ $description }}">
 <meta property="og:url" content="{{ .Permalink }}">
-<link rel="preload" href="/fonts/martian-mono.woff2" as="font" type="font/woff2" crossorigin>
-{{ with resources.Get "css/site.css" | minify | fingerprint -}}
-<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous">
+<meta property="og:image" content="{{ absURL "card.jpg" }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The name camille.sh under an engraved shell that is breaking up into characters and pixels">
+<meta name="twitter:card" content="summary_large_image">
+{{- end }}
+<meta name="theme-color" content="#b9c680">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/touch-icon.png">
+{{- range slice "goudy" "courier-prime" }}
+<link rel="preload" href="/fonts/{{ . }}.woff2" as="font" type="font/woff2" crossorigin>
+{{- end }}
+{{- block "head" . }}{{ end }}
+{{- with resources.Get "css/site.css" | minify }}
+<style>{{ .Content | safeCSS }}</style>
+{{- end }}
+{{- with resources.Get "js/site.js" | js.Build (dict "minify" true "target" "es2022") | fingerprint }}
+<script type="module" src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous"></script>
 {{- end }}
 </head>
 <body>
 {{ block "main" . }}{{ end }}
-{{ with resources.Get "js/site.js" | js.Build (dict "minify" true "target" "es2020") | fingerprint -}}
-<script type="module" src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous"></script>
-{{- end }}
 </body>
 </html>

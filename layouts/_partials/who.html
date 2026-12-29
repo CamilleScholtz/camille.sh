@@ -1,0 +1,9 @@
+{{- /* Who this is, for search engines. */ -}}
+{{- $p := site.Params -}}
+{{- $home := site.Home.Permalink -}}
+{{- $person := dict "@type" "Person" "@id" (print $home "#camille") "name" $p.owner "url" $home "jobTitle" "App developer" "sameAs" (slice $p.github) -}}
+{{- $studio := dict "@type" "Organization" "@id" (print $home "#studio") "name" site.Title "url" $home "email" $p.email "description" $p.description
+    "logo" (absURL "touch-icon.png") "image" (absURL "card.jpg") "founder" (dict "@id" (print $home "#camille")) "vatID" $p.btw
+    "identifier" (dict "@type" "PropertyValue" "propertyID" "KvK" "value" $p.kvk) "address" (dict "@type" "PostalAddress" "addressCountry" "NL") -}}
+{{- $site := dict "@type" "WebSite" "@id" (print $home "#site") "name" site.Title "url" $home "inLanguage" site.Language.Locale "publisher" (dict "@id" (print $home "#studio")) -}}
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" (slice $site $studio $person) | jsonify | safeJS }}</script>

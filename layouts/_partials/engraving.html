@@ -1,0 +1,9 @@
+{{- /* A canvas for the press, and a plain picture where there is no JavaScript.
+       Takes shell, label, fit, fitm (the fit on a phone) and cut. */ -}}
+{{- $fitm := .fitm | default ".5,.61,.84,.72" -}}
+{{- $src := partial "shell-url.html" .shell -}}
+<canvas data-src="{{ $src }}" data-fit="{{ .fit }}" data-fitm="{{ $fitm }}"{{ with .cut }} data-cut="{{ . }}"{{ end }} role="img" aria-label="{{ .label }}"></canvas>
+{{- if ne .cut "redacted" }}{{/* what is withheld stays withheld */}}
+{{- $f := split .fit "," }}{{ $m := split $fitm "," }}
+<noscript><img src="{{ $src }}" alt="{{ .label }}" loading="lazy" style="{{ printf "--x:%s;--y:%s;--w:%s;--h:%s;--mx:%s;--my:%s;--mw:%s;--mh:%s" (index $f 0) (index $f 1) (index $f 2) (index $f 3) (index $m 0) (index $m 1) (index $m 2) (index $m 3) | safeCSS }}"></noscript>
+{{- end }}

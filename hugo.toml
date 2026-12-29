@@ -2,9 +2,10 @@ baseURL = 'https://camille.sh/'
 locale = 'en'
 title = 'camille.sh'
 disableKinds = ['taxonomy', 'term', 'rss']
+enableRobotsTXT = true
 
 [params]
-  description = "camille.sh is the one-person studio of Camille Scholtz. Apps for macOS and iOS, written in Swift, made in the Netherlands. Available for freelance work."
+  description = "Camille Scholtz makes software for your phone, your Mac, your browser and your terminal. A one-person studio in the Netherlands, available for freelance work."
   owner = 'Camille Scholtz'
   legalForm = 'sole proprietorship'
   email = 'admin@camille.sh'
@@ -12,32 +13,61 @@ disableKinds = ['taxonomy', 'term', 'rss']
   btw = 'NL003874768B19'
   github = 'https://github.com/CamilleScholtz'
 
+# Every project is a shell. `shell` is the engraving in assets/shells, `latin`
+# and `note` its caption, `plate` the layout (a to e, see site.css) and `fit`
+# where the engraving sits: centre x, centre y, width, height, as fractions of
+# the plate. `heading` is the name with a soft hyphen, for one that may break.
 [[params.projects]]
   name = 'Tripstitch'
+  heading = "Trip\u00adstitch"
   url = 'https://tripstitch.app'
+  link = 'tripstitch.app'
   platform = 'iOS'
   tagline = 'Your next adventure, planned by AI.'
   summary = 'Day-by-day itineraries with budgets, packing lists, phrasebooks and weather.'
+  plate = 'a'
+  shell = 'xenophora'
+  fit = '.63,.5,.66,.86'
+  latin = 'Xenophora pallidula'
+  note = 'The carrier shell. Picks things up along the way and wears them.'
 
 [[params.projects]]
   name = 'swmpc'
   url = 'https://github.com/CamilleScholtz/swmpc'
-  platform = 'macOS · iOS'
+  link = 'source on GitHub'
+  platform = 'macOS and iOS'
   tagline = 'An MPD client for macOS and iOS.'
   summary = 'Fast library browsing, queues, playlists, favourites, menu-bar controls and widgets.'
+  plate = 'b'
+  shell = 'musica'
+  fit = '.44,.5,.6,.95'
+  latin = 'Voluta musica'
+  note = 'The music volute. Born with staves and notes on.'
 
 [[params.projects]]
   name = 'Westlands'
   url = 'https://map.camille.sh'
+  link = 'map.camille.sh'
   platform = 'web'
   tagline = 'An interactive map of The Wheel of Time.'
   summary = 'Every place in the Westlands, cross-linked and spoiler-free: each entry stops at the chapter you have reached.'
+  plate = 'c'
+  shell = 'mappa'
+  fit = '.68,.5,.6,.96'
+  latin = 'Leporicypraea mappa'
+  note = 'The map cowrie. One river, two coasts, no roads.'
 
 [[params.projects]]
   name = 'Reactionair'
   url = 'https://reactionair.nl'
+  link = 'reactionair.nl'
   platform = 'web'
   summary = 'The site of a Dutch online magazine: essays, columns, a podcast and a bookshop.'
+  plate = 'd'
+  shell = 'litteratus'
+  fit = '.34,.52,.6,.92'
+  latin = 'Conus litteratus'
+  note = 'The lettered cone. Printed on all sides.'
 
 # The mystery project. `censored` is the width of the bar over the name, in
 # characters; the summary may carry bars of its own as
@@ -45,4 +75,8 @@ disableKinds = ['taxonomy', 'term', 'rss']
 [[params.projects]]
   censored = 11
   platform = 'web'
-  summary = 'An <span class="censor" style="--w:38ch"></span>: it <span class="censor" style="--w:41ch"></span> on the record and <span class="censor" style="--w:44ch"></span> that follow. <span class="censor" style="--w:27ch"></span>; the name follows when it is ready.'
+  summary = 'An <span class="censor" style="--w:28ch"></span>: it <span class="censor" style="--w:16ch"></span> on the record and <span class="censor" style="--w:21ch"></span> that follow. <span class="censor" style="--w:24ch"></span>; the name follows when it is ready.'
+  plate = 'e'
+  shell = 'murex'
+  fit = '.7,.52,.6,.96'
+  note = 'Species withheld until it is described.'

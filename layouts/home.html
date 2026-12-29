@@ -1,65 +1,61 @@
+{{ define "head" }}
+<link rel="preload" href="{{ partial "shell-url.html" "triton" }}" as="image" type="image/avif" fetchpriority="high">
+{{ partial "who.html" . }}
+{{- end }}
+
 {{ define "main" }}
 {{- $p := site.Params -}}
-<div class="wrap">
-  <div class="hero">
-    <h1>camille.sh</h1>
-    <canvas data-wordmark aria-hidden="true"></canvas>
-  </div>
-
-  <nav class="links" aria-label="Sections">
-    <a href="#about">./about</a>
-    <a href="#projects">./projects</a>
-    <a href="#freelance">./freelance</a>
-    <a href="{{ $p.github }}" rel="me">github ↗</a>
+<header class="hero press" id="top"><i class="pn p1"></i><i class="pn p2"></i>
+  {{ partial "engraving.html" (dict "shell" "triton" "fit" ".5,.40,.98,.74" "fitm" ".5,.36,1.25,.6" "cut" "spire" "label" "Engraving of a Triton's trumpet shell, its spire breaking up into characters and pixels") }}
+  <nav aria-label="Sections">
+    <div data-text><a href="#about">about</a><a href="#projects">projects</a><a href="#freelance">freelance</a></div>
+    <div class="r" data-text><a href="{{ $p.github }}" rel="me">github ↗</a></div>
   </nav>
+  <h1 data-ink data-split>camille<wbr>.sh</h1>
+</header>
 
-  <main class="main">
-    <section id="about">
-      <h2><span class="hash">#</span>about</h2>
-      {{ .RenderString (dict "display" "block") .Params.about }}
-    </section>
+<main>
+  <section class="about press" id="about"><i class="pn p1"></i><i class="pn p2"></i><canvas aria-hidden="true"></canvas>
+    <p class="big" data-ink>{{ .Params.about }}</p>
+    <aside>
+      <p data-text>{{ .Params.shell_note }}</p>
+      <p data-text><a href="{{ $p.github }}">{{ .Params.github_note }}</a></p>
+    </aside>
+  </section>
 
-    <section id="projects">
-      <h2><span class="hash">#</span>projects</h2>
-      <div class="scroll">
-        <table class="ls">
-          <thead><tr><th>name</th><th>platform</th><th>about</th><th><span class="sr">link</span></th></tr></thead>
-          <tbody>
-            {{- range $p.projects }}
-            <tr>
-              {{- if .censored }}
-              <td><span class="censor" style="--w:{{ .censored }}ch" role="img" aria-label="name withheld"></span></td>
-              {{- else }}
-              <td><a href="{{ .url }}">{{ .name }}</a></td>
-              {{- end }}
-              <td>{{ .platform }}</td>
-              <td>{{ with .tagline }}{{ . }} {{ end }}{{ .summary | safeHTML }}</td>
-              {{- if .censored }}
-              <td><span class="censor" style="--w:1ch" aria-hidden="true"></span></td>
-              {{- else }}
-              <td><a href="{{ .url }}" aria-label="Open {{ .name }}">→</a></td>
-              {{- end }}
-            </tr>
-            {{- end }}
-          </tbody>
-        </table>
+  <section id="projects" aria-label="Projects">
+    {{- range $p.projects }}
+    <article class="plate press {{ .plate }}"><i class="pn p1"></i><i class="pn p2"></i>
+      {{ partial "engraving.html" (dict "shell" .shell "fit" .fit "cut" (cond (isset . "censored") "redacted" "") "label" (cond (isset . "censored") "A shell that has been redacted" (printf "Engraving of a shell, %s" .latin))) }}
+      <p class="latin" data-text>
+        {{- with .latin }}<i>{{ . }}</i>{{ else }}<span class="censor" style="--w:11ch" role="img" aria-label="species withheld"></span>{{ end -}}
+        <span class="note">{{ .note }}</span></p>
+      <div class="t">
+        <h2 data-ink>
+          {{- if .censored }}<span class="censor" style="--w:{{ .censored }}ch" role="img" aria-label="name withheld"></span>
+          {{- else }}<a href="{{ .url }}">{{ .heading | default .name }}</a>{{ end -}}
+        </h2>
+        <p data-text>{{ with .tagline }}{{ . }} {{ end }}{{ .summary | safeHTML }}</p>
+        <p data-text>{{ .platform }}{{ if not .censored }}, <a href="{{ .url }}">{{ .link }}</a>{{ end }}</p>
       </div>
-      <p class="more">$ ls ~/github → <a href="{{ $p.github }}">CamilleScholtz ↗</a> · {{ .Params.github_note }}</p>
-    </section>
+    </article>
+    {{- end }}
+  </section>
 
-    <section id="freelance">
-      <h2><span class="hash">#</span>freelance</h2>
-      {{ .RenderString (dict "display" "block") .Params.freelance }}
-      <p>Write to <a href="mailto:{{ $p.email }}">{{ $p.email }}</a>.</p>
-    </section>
-  </main>
+  <section class="free press" id="freelance"><i class="pn p1"></i><i class="pn p2"></i><canvas aria-hidden="true"></canvas>
+    <h2 class="big" data-ink>{{ .Params.freelance_title }}</h2>
+    <div class="side">
+      <p data-text>{{ .Params.freelance }}</p>
+      <p class="mail" data-text><a href="mailto:{{ $p.email }}">{{ $p.email }}</a></p>
+    </div>
+  </section>
+</main>
 
-  <footer class="foot">
-    <span>{{ site.Title }} is the {{ $p.legalForm }} of {{ $p.owner }}</span>
-    <span>KvK {{ $p.kvk }}</span>
-    <span>VAT {{ $p.btw }}</span>
-    <span>the Netherlands</span>
-    <a href="mailto:{{ $p.email }}">{{ $p.email }}</a>
-  </footer>
-</div>
+<footer class="press"><i class="pn p1"></i><canvas aria-hidden="true"></canvas>
+  <span data-text>{{ site.Title }} is the {{ $p.legalForm }} of {{ $p.owner }}</span>
+  <span data-text>KvK {{ $p.kvk }}</span>
+  <span data-text>VAT {{ $p.btw }}</span>
+  <span data-text>the Netherlands</span>
+  <span data-text><a href="mailto:{{ $p.email }}">{{ $p.email }}</a></span>
+</footer>
 {{ end }}

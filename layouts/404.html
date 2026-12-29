@@ -1,11 +1,12 @@
 {{ define "main" }}
-<div class="wrap">
-  <main class="main notfound">
-    <section>
-      <h2><span class="hash">#</span>404</h2>
-      <p class="mono">sh: {{ site.Title }}: no such file or directory</p>
-      <p><a href="/">cd ~</a></p>
-    </section>
-  </main>
-</div>
+<main>
+  <article class="plate press e lost"><i class="pn p1"></i><i class="pn p2"></i>
+    {{ partial "engraving.html" (dict "shell" "murex" "fit" ".7,.52,.6,.96" "cut" "redacted" "label" "A shell that has been redacted") }}
+    <div class="t">
+      <h1 data-ink>404</h1>
+      <p data-text>sh: {{ site.Title }}: no such file or directory</p>
+      <p data-text><a href="/">cd ~</a></p>
+    </div>
+  </article>
+</main>
 {{ end }}

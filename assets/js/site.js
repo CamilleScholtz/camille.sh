@@ -1,44 +1,27 @@
-import { dither } from './dither.js';
+import { Plate, plates, press, still, works } from './press.js';
 
-/* The colours come from the stylesheet, so the accent is set in one place.
-   The computed style is live, so it answers for whichever theme is on. */
-const css = getComputedStyle(document.documentElement);
-const token = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
+/* Runs the press. Left alone it prints 12 times a second, which is as often as
+   the grain changes; under a pointer or in a fast scroll, twice that. */
+const IDLE = 75, BUSY = 32;
 
-/* The wordmark: `camille.sh` in cells, a cursor after it. On a narrow screen
-   the name breaks into two lines so each letter keeps enough cells to read. */
-const wordmark = document.querySelector('[data-wordmark]');
-if (wordmark) {
-  const mark = dither(wordmark, {
-    cols: (width) => (width < 640 ? Math.round(width / 3.2) : 236),
-    color: token('--ink', '#111111'),
-    accent: token('--geel', '#E9B02E'),
-    zoom: 2.6,
-    body: 0.55,
-    speed: 0.035,
-    text: 'camille',
-    tail: '.sh',
-    cursor: true,
-    kern: 0.16,
-    reach: 0.55,
-    font: '"Martian Mono", ui-monospace, monospace',
-    weight: 800,
-  });
+let lastY = scrollY, due = 0, late = 0;
+function tick(now) {
+  /* A machine that can't keep up gets a coarser print. */
+  late = now - due > 60 && now - due < 1000 ? late + 1 : Math.max(0, late - .25);
+  if (late > 14 && press.detail > 1) { late = 0; press.detail = Math.max(1, Math.min(press.detail, devicePixelRatio) - .5); for (const p of plates) p.prepare(); }
 
-  /* Weather under the pointer: where it is, the cells crowd in and the core
-     blooms; it settles when the pointer leaves. A finger counts while it is
-     down. Reduced motion leaves the weather alone. */
-  if (mark) {
-    const hero = wordmark.parentElement;
-    const move = (e) => { mark.at(e.clientX, e.clientY); mark.pointer.on = true; };
-    hero.addEventListener('pointermove', move, { passive: true });
-    hero.addEventListener('pointerdown', move, { passive: true });
-    hero.addEventListener('pointerleave', () => { mark.pointer.on = false; });
-    hero.addEventListener('pointerup', () => { if (matchMedia('(hover: none)').matches) mark.pointer.on = false; });
+  /* A fast scroll knocks the plates out of register for a moment. */
+  if (!still) press.kick = press.kick * .78 + Math.max(-1, Math.min(1, (scrollY - lastY) / 160)) * .22;
+  lastY = scrollY;
 
-    /* The system theme can flip while the page is open; the ink follows it. */
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-      mark.paint(token('--ink', '#111111'), token('--geel', '#E9B02E'));
-    });
-  }
+  let busy = Math.abs(press.kick) > .01;
+  for (const p of plates) { const b = p.busy(now); if (!still || b) p.print(now); busy ||= b; }
+  const wait = busy ? BUSY : IDLE; due = now + wait;
+  setTimeout(requestAnimationFrame, wait, tick);
 }
+
+/* The type has to be in before it can be set. */
+if (works) Promise.allSettled([...document.fonts].map((f) => f.load())).then(() => {
+  for (const cv of document.querySelectorAll('.press > canvas')) plates.push(new Plate(cv));
+  requestAnimationFrame(tick);
+});

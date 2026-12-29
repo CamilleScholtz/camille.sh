@@ -1,6 +1,6 @@
 # camille.sh
 
-The one-page home of camille.sh, a one-person studio that ships Mac and iPhone apps and, when the mood strikes, web things too. The name is a shell script. The logo is a churning field of dither cells with a cursor blinking at the end, waiting for input, which is roughly the state of the studio at any given moment.
+The one-page home of camille.sh, a one-person studio that ships Mac and iPhone apps and, when the mood strikes, web things too. The name is a shell script. It is also, obviously, a shell, so every project is kept as one: an engraving in a cabinet, coming apart into characters and pixels, and printed badly on purpose. Hold the pointer over it and the print comes good.
 
 ## Run it
 
@@ -19,10 +19,17 @@ That's it. Hugo minifies the CSS and bundles the JS on its own (esbuild lives in
 | `hugo.toml` | the facts: owner, email, KvK, VAT, GitHub, and the project list |
 | `layouts/home.html` | the page |
 | `layouts/baseof.html` | the document around it |
-| `assets/css/site.css` | the stylesheet: light, or dark when the system is, and one ochre |
-| `assets/js/dither.js` | the wordmark: Bayer 8×8 over domain-warped noise, drawn through a text mask in WebGL, one texel per cell |
-| `assets/js/site.js` | wires the wordmark to the hero, makes the weather thicken under the pointer, and reads the colours from the stylesheet |
-| `static/fonts/` | Martian Mono and Hanken Grotesk, self-hosted, so no visitor ever phones Google |
+| `assets/css/site.css` | the page as it should have come off the press, and all the colours |
+| `layouts/_partials/` | the engraving, and who this is for search engines |
+| `assets/js/site.js` | runs the press: 12 prints a second, 24 under a pointer, only for what is on screen |
+| `assets/js/press.js` | flattens each plate into layers (panels and headlines, shell, tones, small print) and feeds them to WebGL |
+| `assets/js/type.js` | sets the words on a canvas, exactly where the browser put them |
+| `assets/js/shader.js` | the bad printing: fuzz, colours out of register, grain, scanner tears |
+| `assets/shells/` | the engravings, transparent AVIF of 1500 pixels at most |
+| `static/fonts/` | Sorts Mill Goudy and Courier Prime, cut down to Latin and self-hosted, so no visitor ever phones Google. The Goudy comes in one weight; this cut is heavier, by a line of 18 units drawn around each letter (34 for the italic) |
+| `static/card.jpg` | the picture in link previews: a screenshot of the hero at 1200×630 |
+
+The words on the page are real text. Once a plate is printed they turn transparent over the canvas, so they can still be selected, clicked, searched and read aloud. Without JavaScript the page is the same thing, printed clean. Without WebGL it loses the shells too.
 
 ## Deploying
 
@@ -37,8 +44,17 @@ cd camille.sh && ./deploy.sh --pull
 
 ## Adding a project
 
-Append a `[[params.projects]]` block in `hugo.toml`: `name`, `url`, `platform`, an optional `tagline`, and a `summary`. Set `censored = 11` instead of a name and the row comes out redacted, black bars and all, for the project that isn't public yet. The number is the width of the bar in characters. The summary can carry bars of its own as `<span class="censor" style="--w:9ch"></span>`.
+Find it a shell, a real species that has something to do with it, and put the engraving in `assets/shells/`. Then append a `[[params.projects]]` block in `hugo.toml`:
 
-## The yellow
+- `name`, `url`, `link` (the text of the link), `platform`, an optional `tagline`, and a `summary`. `heading` is the name with a `\u00ad` in it, if it may break over two lines.
+- `shell` (the file name without `.avif`), `latin` and `note`: the engraving and its caption.
+- `plate`: the layout, `a` to `e`, described in `site.css`.
+- `fit`: where the shell sits, as centre x, centre y, width and height, in fractions of the plate.
 
-It is `--geel` in `assets/css/site.css` and nowhere else. The wordmark reads it at load. Yellow on white can't carry text, so it only ever fills: the cursor, the chips behind `#`, the highlighter under links, and the dense core of the `.sh`.
+Set `censored = 11` instead of a name and the plate comes out redacted, bars and all, for the project that isn't public yet. The number is the width of the bar in characters. The summary can carry bars of its own as `<span class="censor" style="--w:9ch"></span>`.
+
+## The colours and the print
+
+The palette is the green desk chair in *Her* and what stands around it. It is set at the top of `assets/css/site.css` and nowhere else, apart from the `theme-color` in `baseof.html` and the favicon; the scripts read it from there. Text is only ever ink or paper.
+
+How bad the print is sits in one line, `PRINT` in `assets/js/press.js`. Small type gets less of everything, or it stops being type.

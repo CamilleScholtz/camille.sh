@@ -1,0 +1,3 @@
+{{- $url := "" -}}
+{{- with resources.Get (printf "shells/%s.avif" .) }}{{ $url = (fingerprint .).RelPermalink }}{{ else }}{{ errorf "no engraving at assets/shells/%s.avif" . }}{{ end -}}
+{{- return $url -}}
