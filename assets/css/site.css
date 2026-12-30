@@ -2,23 +2,23 @@
    flat panels of colour, printed badly on purpose. This file is the page as it
    should have come off the press; assets/js/press.js prints it. Without JavaScript you get this, clean.
 
-   The colours are the desk chair in Her and what stands around it. Text is
-   only ever ink or paper: ink on green, cream and peach, paper on olive and
-   red. The scripts read the colours from here, so this is the one place. */
+   The colours are from Her: its warm skin and wood, and the green desk chair.
+   Text is only ever ink or paper: ink on apricot, green and peach, paper on
+   olive, oxblood and red. The scripts read the colours from here, so this is the one place. */
 
 @font-face { font-family: 'Goudy'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/goudy.woff2') format('woff2'); }
 @font-face { font-family: 'Goudy'; font-style: italic; font-weight: 400; font-display: swap; src: url('/fonts/goudy-italic.woff2') format('woff2'); }
 @font-face { font-family: 'Courier Prime'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/courier-prime.woff2') format('woff2'); }
 
 :root {
-  --green: #b9c680;
+  --apricot: #f6d3ae;
   --olive: #3f4a1e;
-  --red: #c4402b;
-  --cream: #f3dcbb;
+  --oxblood: #6b1a20;
+  --green: #b9c680;
   --peach: #f0a58f;
-  --mustard: #e9b52c;
-  --paper: #faf3e0;
-  --ink: #2a3014;
+  --red: #c63a30;
+  --paper: #fdf2e2;
+  --ink: #2a2712;
   --serif: 'Goudy', Georgia, serif;
   --mono: 'Courier Prime', ui-monospace, monospace;
   --split: 58vw;
@@ -27,8 +27,8 @@
 }
 
 * { box-sizing: border-box; min-width: 0; }
-html { background: var(--green); scroll-behavior: smooth; }
-body { margin: 0; background: var(--green); color: var(--ink); font: 400 18px/1.5 var(--mono); font-synthesis: none; overflow-x: clip; }
+html { background: var(--apricot); scroll-behavior: smooth; }
+body { margin: 0; background: var(--apricot); color: var(--ink); font: 400 18px/1.5 var(--mono); font-synthesis: none; overflow-x: clip; }
 p { margin: 0; }
 h1, h2, .big { margin: 0; font-family: var(--serif); font-weight: 400; letter-spacing: -.024em; }
 canvas { display: block; touch-action: pan-y; }
@@ -56,7 +56,7 @@ noscript { position: absolute; inset: 0; z-index: auto; }
 
 /* ── The name ── */
 .hero { height: 100svh; min-height: 600px; overflow: hidden; }
-.hero .p1 { background: var(--green); }
+.hero .p1 { background: var(--apricot); }
 .hero .p2 { background: var(--olive); left: var(--split); }
 .press > h1 { position: absolute; inset: auto 0 calc(2.4vw - .2em); padding-left: 2.2vw; font-size: min(23.7vw, 58.5svh); line-height: .9; letter-spacing: -.04em; white-space: nowrap; pointer-events: none;
   color: transparent; background: linear-gradient(90deg, var(--ink) var(--split), var(--paper) var(--split)); -webkit-background-clip: text; background-clip: text; }
@@ -68,14 +68,14 @@ nav .r { color: var(--paper); }
 /* ── About ── */
 .about { display: grid; grid-template-columns: var(--split) 1fr; }
 .about .p1 { background: var(--paper); }
-.about .p2 { background: var(--red); left: var(--split); }
+.about .p2 { background: var(--oxblood); left: var(--split); }
 .about .big { padding: 9vw 5vw 9vw var(--side); font-size: clamp(26px, 3.8vw, 64px); line-height: 1.12; }
 .about aside { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: 9vw var(--side) 3vw; color: var(--paper); }
 .about aside p { max-width: 34ch; }
 .about aside a:hover, .b .t a:hover { background: var(--olive); }
 
 /* ── The plates, one per project ──
-   a: shell right, name on olive left. b: shell left, name on red right.
+   a: shell right, name on olive left. b: shell left, name on oxblood right.
    c: name low on olive, shell right. d: shell on peach, name right.
    e: all olive, for what is withheld. */
 .plate { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); min-height: 92svh; overflow: hidden; }
@@ -88,17 +88,17 @@ nav .r { color: var(--paper); }
 .latin i { display: block; font: italic 400 clamp(23px, 2.4vw, 40px)/1.05 var(--serif); }
 .latin .note { display: block; margin-top: .8em; }
 
-.a .p1 { background: var(--green); }
+.a .p1 { background: var(--apricot); }
 .a .p2 { background: var(--olive); right: 58.333%; }
 .a .t { grid-column: 1 / 6; padding-right: 0; color: var(--paper); }
 .a h2 { white-space: normal; }
 .a > .latin, .e > .latin { left: auto; right: var(--side); text-align: right; }
 
 .b .p1 { background: var(--paper); }
-.b .p2 { background: var(--red); left: 58.333%; }
+.b .p2 { background: var(--oxblood); left: 58.333%; }
 .b .t { grid-column: 8 / 13; padding-left: 1.4vw; color: var(--paper); }
 
-.c .p1 { background: var(--cream); }
+.c .p1 { background: var(--green); }
 .c .p2 { background: var(--olive); top: 48%; }
 .c .t { grid-column: 1 / 8; color: var(--paper); }
 
@@ -116,12 +116,12 @@ nav .r { color: var(--paper); }
 .lost { min-height: 100svh; }
 
 /* Redaction: a bar as wide as what it hides. */
-.censor { display: inline-block; width: var(--w, 6ch); max-width: 100%; height: 1.05em; background: var(--green); vertical-align: -.2em; }
+.censor { display: inline-block; width: var(--w, 6ch); max-width: 100%; height: 1.05em; background: var(--apricot); vertical-align: -.2em; }
 h2 .censor { width: calc(var(--w) * .8); height: .72em; vertical-align: -.04em; }
 
 /* ── Freelance ── */
 .free { display: grid; grid-template-columns: var(--split) 1fr; }
-.free .p1 { background: var(--green); }
+.free .p1 { background: var(--apricot); }
 .free .p2 { background: var(--paper); left: var(--split); }
 .free .big { padding: 7vw 2vw 7vw var(--side); font-size: clamp(47px, 8.7vw, 152px); line-height: .94; }
 .free .side { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: 7vw var(--side); }
@@ -144,7 +144,7 @@ footer .p1 { background: var(--olive); }
   .about, .free { display: block; }
   .about .p2, .free .p2 { display: none; }
   .about .big { padding-block: 56px; padding-right: 16px; }
-  .about aside { padding-block: 40px; background: var(--red); }
+  .about aside { padding-block: 40px; background: var(--oxblood); }
   .free .big { padding-block: 56px 32px; font-size: 15.7vw; }
   .free .side { padding-block: 40px; background: var(--paper); }
 

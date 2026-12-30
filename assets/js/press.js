@@ -20,7 +20,7 @@ export const plates = [];
 const css = getComputedStyle(document.documentElement);
 const token = (name) => css.getPropertyValue(name).trim();
 const rgb = (name) => [1, 3, 5].map((i) => parseInt(token(name).slice(i, i + 2), 16));
-const PIXELS = ['--red', '--olive', '--peach', '--cream', '--paper', '--mustard'].map(rgb);
+const PIXELS = ['--oxblood', '--olive', '--peach', '--green', '--paper', '--red'].map(rgb);
 
 const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c.getContext('2d'); };
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -49,7 +49,7 @@ function setup() {
   U = {}; glyphs = {};
   for (let i = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); i--;) { const { name } = gl.getActiveUniform(program, i); U[name] = gl.getUniformLocation(program, name); }
   LAYERS.forEach((name, i) => gl.uniform1i(U[name], i));
-  for (const [name, colour] of [['uInk', '--ink'], ['uPaper', '--paper'], ['uGreen', '--green']]) gl.uniform3f(U[name], ...rgb(colour).map((v) => v / 255));
+  for (const [name, colour] of [['uInk', '--ink'], ['uPaper', '--paper'], ['uGround', '--apricot']]) gl.uniform3f(U[name], ...rgb(colour).map((v) => v / 255));
   gl.uniform4f(U.uPrint, PRINT.fuzz, PRINT.shift, PRINT.grain, PRINT.tear);
   gl.uniform2f(U.uRamp, RAMP.length, SUB);
   return true;

@@ -15,7 +15,7 @@ uniform sampler2D uSmall;    /* per cell: how small the type is, 0 to 1 */
 uniform sampler2D uCell;     /* per cell: its pixel, and in alpha what it shows */
 uniform sampler2D uGlyph;    /* the characters, side by side */
 uniform vec2 uRamp;          /* how many of those, and how many fit along a cell */
-uniform vec3 uInk, uPaper, uGreen;
+uniform vec3 uInk, uPaper, uGround;
 uniform vec2 R, uPointer;        /* pixels, origin top left */
 uniform vec4 uRect;          /* where the engraving sits */
 uniform float D, C, T, uHeal, uReach, uKick, uRedact, uLod, uWide;
@@ -47,7 +47,7 @@ vec3 plate(vec2 p) {
   float ink;
   if (s == 1) ink = textureLod(uGlyph, vec2((floor(tone.g * 255. + .5) + clamp(f.x, .04, .96)) / uRamp.x, f.y), 0.).r;
   else { float soft = uRamp.y / C, dot = .34 * sqrt(max(0., 1.12 - tone.r)); ink = 1. - smoothstep(dot - soft, dot + soft, length(fract(f * 2.) - .5) * .5); }
-  return mix(uRedact > .5 ? uGreen : uPaper, uInk, ink);
+  return mix(uRedact > .5 ? uGround : uPaper, uInk, ink);
 }
 vec3 art(vec2 p) {
   p = clamp(p, vec2(.5), R - .5);
