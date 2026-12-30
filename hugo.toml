@@ -5,7 +5,7 @@ disableKinds = ['taxonomy', 'term', 'rss']
 enableRobotsTXT = true
 
 [params]
-  description = "Camille Scholtz makes software for your phone, your Mac, your browser and your terminal. A one-person studio in the Netherlands, available for freelance work."
+  description = "Camille Scholtz makes software for your phone, your Mac, your browser and your terminal. Developer at Columbus, with a one-person studio in the Netherlands."
   owner = 'Camille Scholtz'
   legalForm = 'sole proprietorship'
   email = 'admin@camille.sh'

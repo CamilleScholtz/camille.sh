@@ -8,7 +8,7 @@
 <header class="hero press" id="top"><i class="pn p1"></i><i class="pn p2"></i>
   {{ partial "engraving.html" (dict "shell" "triton" "fit" ".5,.40,.98,.74" "fitm" ".5,.36,1.25,.6" "cut" "spire" "label" "Engraving of a Triton's trumpet shell, its spire breaking up into characters and pixels") }}
   <nav aria-label="Sections">
-    <div data-text><a href="#about">about</a><a href="#projects">projects</a><a href="#freelance">freelance</a></div>
+    <div data-text><a href="#about">about</a><a href="#projects">projects</a><a href="#work">work</a></div>
     <div class="r" data-text><a href="{{ $p.github }}" rel="me">github ↗</a></div>
   </nav>
   <h1 data-ink data-split>camille<wbr>.sh</h1>
@@ -42,13 +42,27 @@
     {{- end }}
   </section>
 
-  <section class="free press" id="freelance"><i class="pn p1"></i><i class="pn p2"></i><canvas aria-hidden="true"></canvas>
-    <h2 class="big" data-ink>{{ .Params.freelance_title }}</h2>
-    <div class="side">
-      <p data-text>{{ .Params.freelance }}</p>
-      <p class="mail" data-text><a href="mailto:{{ $p.email }}">{{ $p.email }}</a></p>
-    </div>
-  </section>
+  <div id="work">
+    {{- range .Params.work }}
+    <section class="job press {{ anchorize .name }}" id="{{ anchorize .name }}"><i class="pn p1"></i><i class="pn p2"></i><canvas aria-hidden="true"></canvas>
+      <h2 class="big" data-ink>{{ .name }}{{ with .mark }}<sup>{{ . }}</sup>{{ end }}</h2>
+      <div class="side">
+        {{- with .intro }}
+        <p data-text>{{ . }}</p>
+        {{- end }}
+        {{- range .items }}
+        <div data-text><h3>{{ .what }}</h3><p>{{ .text }}</p></div>
+        {{- end }}
+        {{- with .outro }}
+        <p data-text>{{ . }}</p>
+        {{- end }}
+        {{- if .contact }}
+        <p class="mail" data-text><a href="mailto:{{ $p.email }}">{{ $p.email }}</a></p>
+        {{- end }}
+      </div>
+    </section>
+    {{- end }}
+  </div>
 </main>
 
 <footer class="press"><i class="pn p1"></i><canvas aria-hidden="true"></canvas>

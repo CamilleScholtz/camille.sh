@@ -15,7 +15,7 @@ That's it. Hugo minifies the CSS and bundles the JS on its own (esbuild lives in
 
 | path | what it is |
 |---|---|
-| `content/_index.md` | the words: about, freelance |
+| `content/_index.md` | the words: about, work |
 | `hugo.toml` | the facts: owner, email, KvK, VAT, GitHub, and the project list |
 | `layouts/home.html` | the page |
 | `layouts/baseof.html` | the document around it |

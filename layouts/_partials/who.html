@@ -1,7 +1,7 @@
 {{- /* Who this is, for search engines. */ -}}
 {{- $p := site.Params -}}
 {{- $home := site.Home.Permalink -}}
-{{- $person := dict "@type" "Person" "@id" (print $home "#camille") "name" $p.owner "url" $home "jobTitle" "App developer" "sameAs" (slice $p.github) -}}
+{{- $person := dict "@type" "Person" "@id" (print $home "#camille") "name" $p.owner "url" $home "jobTitle" "Software developer" "worksFor" (dict "@type" "Organization" "name" "Columbus") "sameAs" (slice $p.github) -}}
 {{- $studio := dict "@type" "Organization" "@id" (print $home "#studio") "name" site.Title "url" $home "email" $p.email "description" $p.description
     "logo" (absURL "touch-icon.png") "image" (absURL "card.jpg") "founder" (dict "@id" (print $home "#camille")) "vatID" $p.btw
     "identifier" (dict "@type" "PropertyValue" "propertyID" "KvK" "value" $p.kvk) "address" (dict "@type" "PostalAddress" "addressCountry" "NL") -}}

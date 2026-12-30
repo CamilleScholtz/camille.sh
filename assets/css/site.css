@@ -120,13 +120,19 @@ nav .r { color: var(--paper); }
 .censor { display: inline-block; width: var(--w, 6ch); max-width: 100%; height: 1.05em; background: var(--apricot); vertical-align: -.2em; }
 h2 .censor { width: calc(var(--w) * .8); height: .72em; vertical-align: -.04em; }
 
-/* ── Freelance ── */
-.free { display: grid; grid-template-columns: var(--split) 1fr; }
-.free .p1 { background: var(--apricot); }
-.free .p2 { background: var(--paper); left: var(--split); }
-.free .big { padding: 7vw 2vw 7vw var(--side); font-size: clamp(47px, 8.7vw, 152px); line-height: .94; }
-.free .side { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: 7vw var(--side); }
-.free .mail { font: 400 clamp(26px, 3vw, 51px)/1.1 var(--serif); letter-spacing: -.02em; }
+/* ── Work: the job, then what I do on my own ── */
+.job { display: grid; grid-template-columns: var(--split) 1fr; }
+.job .p1 { background: var(--apricot); }
+.job .p2 { background: var(--paper); left: var(--split); }
+.job .big { align-self: end; padding: 0 0 3.4vw var(--side); font-size: clamp(54px, 11vw, 192px); line-height: .92; white-space: nowrap; }
+.job sup { margin-left: .1em; font-size: .3em; line-height: 0; letter-spacing: 0; vertical-align: 1.5em; }
+.job .side { display: grid; align-content: start; gap: 30px; padding: 5vw var(--side) 4vw; }
+.job .side > * { max-width: 40ch; }
+.job h3 { margin: 0 0 .3em; font: italic 400 clamp(23px, 2.1vw, 34px)/1.05 var(--serif); }
+.job .mail { margin-top: 1em; font: 400 clamp(26px, 3vw, 51px)/1.1 var(--serif); letter-spacing: -.02em; }
+.columbus .p1 { background: var(--green); }
+.columbus .p2 { background: var(--oxblood); }
+.columbus .side { color: var(--paper); }
 
 /* ── The footer Mollie reads ── */
 footer { display: flex; flex-wrap: wrap; gap: 8px 34px; padding: 28px var(--side); font-size: 16px; color: var(--paper); }
@@ -142,12 +148,13 @@ footer .p1 { background: var(--olive); }
   nav div { gap: 4px 8px; }
   nav .r { color: inherit; }
 
-  .about, .free { display: block; }
-  .about .p2, .free .p2 { display: none; }
+  .about, .job { display: block; }
+  .about .p2, .job .p2 { display: none; }
   .about .big { padding-block: 56px; padding-right: 16px; }
   .about aside { padding-block: 40px; background: var(--oxblood); }
-  .free .big { padding-block: 56px 32px; font-size: 15.7vw; }
-  .free .side { padding-block: 40px; background: var(--paper); }
+  .job .big { padding-block: 72px 24px; font-size: 18.6vw; }
+  .job .side { padding-block: 40px; background: var(--paper); }
+  .columbus .side { background: var(--oxblood); }
 
   .press img { --x: var(--mx) !important; --y: var(--my) !important; --w: var(--mw) !important; --h: var(--mh) !important; }
   .plate img { top: calc((var(--y) - var(--h) / 2) * 118vw); height: calc(var(--h) * 118vw); }
