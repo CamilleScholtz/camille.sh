@@ -89,13 +89,14 @@ canvas.addEventListener('webglcontextrestored', () => { if (setup()) for (const 
 
 /* ── One plate ── */
 export class Plate {
-  near = false; over = false; heal = 0; moved = 0; run = 0; layers = []; pointer = [-1e5, -1e5];
+  near = false; over = false; heal = 0; moved = 0; run = 0; glitch = 0; link = null; lines = new Float32Array(12); type = [1, 0, 0]; back = [0, 0, 0]; light = new Set(); layers = []; pointer = [-1e5, -1e5];
 
   constructor(cv) {
     this.cv = cv; this.out = cv.getContext('2d', { alpha: false }); this.box = cv.parentElement; this.cut = cv.dataset.cut;
     const at = (e) => { const r = cv.getBoundingClientRect(); this.pointer = [(e.clientX - r.left) * this.d, (e.clientY - r.top) * this.d]; this.over = true; this.moved = e.timeStamp; };
     for (const type of ['pointermove', 'pointerdown']) this.box.addEventListener(type, at, { passive: true });
-    this.box.addEventListener('pointerleave', () => { this.over = false; });
+    this.box.addEventListener('pointerleave', () => { this.over = false; this.touch(null); });
+    this.box.addEventListener('pointerover', (e) => { this.touch(e.target.closest('a')); this.moved = e.timeStamp; });
     /* Layers and pixels exist only near the viewport. */
     new IntersectionObserver((e) => { this.near = e.at(-1).isIntersecting; if (this.near) this.prepare(); else this.drop(); }, { rootMargin: '60% 0px' }).observe(this.box);
     let was; new ResizeObserver(([e]) => { const size = `${e.contentRect.width} ${e.contentRect.height}`; if (was && was !== size) this.prepare(); was = size; }).observe(this.box);
@@ -105,8 +106,22 @@ export class Plate {
   drop() { this.free(); this.box.classList.remove('inked'); this.cv.width = this.cv.height = 0; }
   free() { for (const t of this.layers) gl.deleteTexture(t); this.layers = []; }
 
+  /* The link that glitches: where its lines are, for the shader. */
+  touch(link) {
+    if (link === this.link) return;
+    this.link = link; if (!link) return;
+    const r = this.box.getBoundingClientRect(); this.glitch = still ? .3 : 1; this.lines.fill(0);
+    const text = document.createRange(); text.selectNodeContents(link);
+    const rows = [...text.getClientRects()].slice(0, 3), { fontSize, fontFamily } = getComputedStyle(link), size = parseFloat(fontSize) * this.d;
+    rows.forEach((b, i) => this.lines.set([b.left - r.left, b.top - r.top, b.width, b.height].map((v) => v * this.d), i * 4));
+    /* What it turns into: see uType and uBack. */
+    const kind = link.closest('[data-ink]') ? 0 : fontFamily.includes('monospace') ? 2 : 1;
+    this.type = [kind > 1 ? size * .6 : Math.min(this.c / 2, size * .27), kind, +this.light.has(link)];
+    if (!kind) this.back = getComputedStyle(this.box.querySelector('.p2')).backgroundColor.match(/\d+/g).map((v) => v / 255);
+  }
+
   /* Does it need more than the idle pace? */
-  busy(now) { return this.layers.length && (now - this.moved < 150 || Math.abs(this.over - this.heal) > .01); }
+  busy(now) { return this.layers.length && (now - this.moved < 150 || (still ? !this.link && this.glitch : this.glitch) > .01 || Math.abs(this.over - this.heal) > .01); }
 
   async prepare() {
     if (!this.near) return;
@@ -123,6 +138,8 @@ export class Plate {
     const box = (b) => [(b.left - r.left) * d, (b.top - r.top) * d, b.width * d, b.height * d];
     const all = (q) => el.querySelectorAll(q);
     el.classList.remove('inked'); cv.width = W; cv.height = H;
+    const light = (e) => parseInt(getComputedStyle(e).color.slice(4)) > 127; /* paper, not ink */
+    this.light = new Set([...all('a')].filter(light));
 
     /* Panels, then headlines, exactly where the stylesheet puts them. */
     const panel = sheet(W, H);
@@ -135,7 +152,7 @@ export class Plate {
 
     /* The small print is a mask, over everything: red is ink, green is paper. */
     const text = sheet(W, H); text.fillRect(0, 0, W, H); text.globalCompositeOperation = 'lighter';
-    for (const p of all('[data-text]')) { text.fillStyle = parseInt(getComputedStyle(p).color.slice(4)) > 127 ? '#0f0' : '#f00'; setType(text, p, box, d); setBars(panel, p, box); }
+    for (const p of all('[data-text]')) { text.fillStyle = light(p) ? '#0f0' : '#f00'; setType(text, p, box, d); setBars(panel, p, box); }
 
     /* Cells with words in them: stray pixels keep off, and the smaller the
        type the gentler the print. */
@@ -205,6 +222,7 @@ export class Plate {
     top = Math.floor(clamp(top, 0, H)); end = Math.ceil(clamp(end, 0, H));
     if (!layers.length || end <= top) return;
     this.heal += (this.over - this.heal) * .18;
+    this.glitch += this.link ? (.3 - this.glitch) * .12 : -this.glitch * .3;
     this.decay(still ? 3 : now / 9000);
 
     if (canvas.width < W || canvas.height < H) { canvas.width = Math.max(canvas.width, W); canvas.height = Math.max(canvas.height, H); }
@@ -215,6 +233,7 @@ export class Plate {
     gl.uniform2f(U.R, W, H); gl.uniform4f(U.uRect, ...rect); gl.uniform1f(U.D, d); gl.uniform1f(U.C, c);
     gl.uniform1f(U.T, still ? 4.2 : now / 1000 % 900); gl.uniform1f(U.uKick, press.kick);
     gl.uniform2f(U.uPointer, ...this.pointer); gl.uniform1f(U.uHeal, this.heal); gl.uniform1f(U.uReach, 190 * d);
+    gl.uniform4fv(U['uLink[0]'], this.lines); gl.uniform1f(U.uGlitch, this.glitch); gl.uniform3f(U.uType, ...this.type); gl.uniform3f(U.uBack, ...this.back);
     gl.uniform1f(U.uRedact, this.cut === 'redacted' ? 1 : 0); gl.uniform1f(U.uWide, Math.min(1, .5 + W / d / 2400));
     gl.uniform1f(U.uLod, this.img ? Math.max(0, Math.log2(this.img.width / rect[2])) : 0);
     gl.viewport(0, 0, W, H); gl.scissor(0, H - end, W, end - top);

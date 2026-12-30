@@ -20,14 +20,56 @@ uniform vec2 R, uPointer;        /* pixels, origin top left */
 uniform vec4 uRect;          /* where the engraving sits */
 uniform float D, C, T, uHeal, uReach, uKick, uRedact, uLod, uWide;
 uniform vec4 uPrint;         /* fuzz, colour shift, grain, tearing */
+uniform vec4 uLink[3];       /* the link under the pointer, a box per line */
+uniform float uGlitch;       /* and how badly it takes that: 1 at first, then less */
+uniform vec3 uType;          /* its characters: how wide, 0 headline 1 serif 2 mono, 1 if paper */
+uniform vec3 uBack;          /* the panel behind it */
 
 float h(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
 
+/* Parts of a link under the pointer turn into characters: a letter of mono
+   into another one, anything bigger into a pattern of them. Finds the cell at
+   p and says whether it has turned. */
+vec4 line = vec4(0);
+bool turned(vec2 p, out vec2 mid, out vec2 size, out vec2 k) {
+  size = uType.y > 1. ? vec2(uType.x, line.w) : uType.xx;
+  k = floor((p - line.xy) / size); mid = line.xy + (k + .5) * size;
+  return line.w > 0. && mid.x > line.x && mid.x < line.x + line.z && p.y > line.y && p.y < line.y + line.w * (uType.y > 0. ? .87 : 1.)
+    && n(k * (uType.y > 1. ? .9 : .38) + vec2(T * 1.3, k.y * .2 - T * .9)) > .85 - .65 * uGlitch;
+}
+float glyph(vec2 p, vec2 mid, vec2 k, float cover) {
+  float side = uType.x * (uType.y > 1. ? 1.39 : 1.);
+  vec2 f = .5 + (p - mid) / side;
+  if (f.x < 0. || f.x > 1. || f.y < 0. || f.y > 1.) return 0.;
+  return textureLod(uGlyph, vec2((floor((1. - cover) * 8. + h(k + floor(T * 5.)) * 8.) + clamp(f.x, .04, .96)) / uRamp.x, f.y), 0.).r;
+}
+
+/* panels and headlines */
+vec3 panel(vec2 p) {
+  vec3 c = textureLod(uPanel, p / R, 0.).rgb;
+  vec2 mid, size, k;
+  if (uType.y > 0. || !turned(p, mid, size, k)) return c;
+  vec3 way = mix(uInk, uPaper, uType.z) - uBack;
+  float cover = 0.;
+  for (int i = 0; i < 4; i++) cover += clamp(dot(textureLod(uPanel, (mid + (vec2(i & 1, i >> 1) - .5) * size * .5) / R, 0.).rgb - uBack, way) / dot(way, way), 0., 1.) / 4.;
+  return cover < .2 ? uBack : uBack + way * glyph(p, mid, k, cover);
+}
+
+/* the small print */
+vec2 small(vec2 p) {
+  vec2 t = textureLod(uText, p / R, 0.).rg, mid, size, k;
+  if (uType.y < 1. || !turned(p, mid, size, k)) return t;
+  float cover = 0.; /* the underline doesn't count */
+  for (int i = 0; i < 20; i++) { vec2 a = textureLod(uText, (mid + (vec2(i & 3, i >> 2) / vec2(3, 4) - .5) * size * vec2(.8, uType.y > 1. ? .5 : .8)) / R, 0.).rg; cover += max(a.r, a.g) / 20.; }
+  if (cover < .05) return uType.y > 1. ? t : vec2(0);
+  return glyph(p, mid, k, uType.y > 1. ? .8 : cover) * vec2(1. - uType.z, uType.z);
+}
+
 /* the plate as designed, at one point, without its small print */
 vec3 plate(vec2 p) {
-  vec3 base = textureLod(uPanel, p / R, 0.).rgb;
+  vec3 base = panel(p);
   vec4 cell = texelFetch(uCell, ivec2(p / C), 0);
   int s = int(cell.a * 255. + .5);
   if (s == 4) return base;
@@ -51,7 +93,7 @@ vec3 plate(vec2 p) {
 }
 vec3 art(vec2 p) {
   p = clamp(p, vec2(.5), R - .5);
-  vec2 t = textureLod(uText, p / R, 0.).rg;
+  vec2 t = small(p);
   return mix(mix(plate(p), uInk, t.r), uPaper, t.g);
 }
 
@@ -62,29 +104,43 @@ void main() {
   float bad = 1. - good;
   float beat = floor(T * 12.);
   /* small type takes the same abuse in proportion, or it stops being type */
-  float small = textureLod(uSmall, p / (C * vec2(textureSize(uSmall, 0))), 0.).r;
+  float tiny = textureLod(uSmall, p / (C * vec2(textureSize(uSmall, 0))), 0.).r;
 
   /* tearing: thin bands of a few zones slip sideways and catch */
   float band = floor(p.y / (C * .25));
   float zone = smoothstep(.62 - uPrint.w * .34, .92 - uPrint.w * .3, n(vec2(p.y / (C * 3.4), floor(T * 1.3) * 7.3)));
   float slip = (h(vec2(band, floor(T * 5.))) - .5) * zone * step(h(vec2(band * 1.7, floor(T * 2.6))), .2 + uPrint.w * .6);
-  slip *= .65 - .45 * small;
+  slip *= .65 - .45 * tiny;
   p.x += slip * C * uPrint.w * 5. * bad;
+
+  /* a link under the pointer: it sprays, its red and blue come loose, and now
+     and then a line of it slips */
+  float loose = 0., mist = 0.;
+  if (uGlitch > .01) for (int i = 0; i < 3; i++) {
+    vec4 b = uLink[i];
+    float far = min(b.w, D * 22. + b.w * .18); /* a headline is big enough as it is */
+    if (b.w <= 0. || p.x < b.x - far * .4 || p.x > b.x + b.z + far * .4 || p.y < b.y || p.y > b.y + b.w) continue;
+    float t = floor(T * 10.), fit = step(h(vec2(t, 3.7)), uGlitch * .7), row = floor((p.y - b.y) / b.w * 9.);
+    p.x += (h(vec2(row, t)) - .5) * step(.6, h(vec2(row * 1.7, t + 5.))) * fit * uGlitch * far * .5;
+    loose = far * uGlitch * .09; mist = far * uGlitch * (uType.y > 0. ? .2 : .5); line = b;
+    vec2 mid, size, k; if (turned(p, mid, size, k)) { mist = 0.; loose *= .4; bad = 0.; } /* characters stay sharp */
+    break;
+  }
 
   /* fuzz: every pixel is taken from somewhere near where it should be; in
      patches the ink really sprays */
   float patchy = n(p / (C * 3.2) + vec2(T * .05, -T * .03)) * .65 + n(p / (C * .9) - T * .04) * .35;
   float spray = smoothstep(.50, .82, patchy);
-  float rad = uPrint.x * D * mix(uWide * (1.5 + 17. * spray * spray), 1.5 + 3. * spray * spray, small) * bad;
+  float rad = uPrint.x * D * mix(uWide * (1.5 + 17. * spray * spray), 1.5 + 3. * spray * spray, tiny) * bad + mist;
   vec2 g = floor(p / (D * .6));
   float a = h(g + beat * .613) * 6.2832, l = h(g.yx + beat * .371 + 9.);
   vec2 q = p + vec2(cos(a), sin(a)) * rad * l * l;
 
   /* register: red and blue drift apart, more at the edges and in motion */
   vec2 off = vec2(1., .28) * (.6 + 1.5 * n(p / (C * 7.) + T * .06)) + (p - R * .5) / max(R.x, R.y) * 2.6;
-  off *= uPrint.y * D * 6. * uWide * mix(1., .45, small) * bad * bad;
+  off *= uPrint.y * D * 6. * uWide * mix(1., .45, tiny) * bad * bad;
   off += vec2(.25, 1.) * uKick * uPrint.y * D * 16.;
-  off.x += slip * C * uPrint.y * 1.1;
+  off.x += slip * C * uPrint.y * 1.1 + loose;
   vec3 c = vec3(art(q + off).r, art(q).g, art(q - off).b);
 
   /* starved ink: pinholes of bare paper, mottled the way a drum lays it down */

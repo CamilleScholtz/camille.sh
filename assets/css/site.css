@@ -13,7 +13,7 @@
 :root {
   --apricot: #f6d3ae;
   --olive: #3f4a1e;
-  --oxblood: #6b1a20;
+  --oxblood: #7a1c23;
   --green: #b9c680;
   --peach: #f0a58f;
   --red: #c63a30;
@@ -35,8 +35,10 @@ canvas { display: block; touch-action: pan-y; }
 ::selection { background: var(--red); color: var(--paper); }
 
 a { color: inherit; text-underline-offset: .25em; text-decoration-thickness: 1px; }
-a:hover { background: var(--red); color: var(--paper); text-decoration-color: transparent; }
-a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+/* The press glitches the link under the pointer; this is for where it can't. */
+a:hover { text-decoration-line: underline; text-decoration-thickness: 3px; }
+/* Two rings, so that one of them shows on any panel. */
+a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 3px var(--paper); }
 
 /* ── The press ──
    A .press holds two colour panels (.pn), a canvas over them and its text on
@@ -47,7 +49,7 @@ a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 .press > .pn { position: absolute; inset: 0; display: block; }
 .press > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 :where(.press > :not(canvas, .pn)) { position: relative; z-index: 1; }
-.inked :is([data-ink], [data-text]), .inked :is([data-ink], [data-text]) a:not(:hover, :focus-visible) { color: transparent; background-image: none; }
+.inked :is([data-ink], [data-text]), .inked :is([data-ink], [data-text]) a { color: transparent; background-image: none; }
 .inked .censor { background: none; }
 .press.inked > :is(aside, .side) { background: none; }
 /* Without JavaScript the shell is a plain picture, placed like the press would. */
@@ -72,7 +74,6 @@ nav .r { color: var(--paper); }
 .about .big { padding: 9vw 5vw 9vw var(--side); font-size: clamp(26px, 3.8vw, 64px); line-height: 1.12; }
 .about aside { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: 9vw var(--side) 3vw; color: var(--paper); }
 .about aside p { max-width: 34ch; }
-.about aside a:hover, .b .t a:hover { background: var(--olive); }
 
 /* ── The plates, one per project ──
    a: shell right, name on olive left. b: shell left, name on oxblood right.
